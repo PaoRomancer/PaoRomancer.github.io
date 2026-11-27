@@ -65,6 +65,27 @@ body::before {
 .halftone--tr { top: -60px; right: -60px; -webkit-mask-image: radial-gradient(circle at 100% 0, #000, transparent 68%); mask-image: radial-gradient(circle at 100% 0, #000, transparent 68%); }
 .halftone--bl { bottom: -60px; left: -60px; -webkit-mask-image: radial-gradient(circle at 0 100%, #000, transparent 68%); mask-image: radial-gradient(circle at 0 100%, #000, transparent 68%); }
 
+/* PETALS — sparse pink leaves drifting down behind the content */
+.petals { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.petals__fall {
+  position: absolute; top: -40px;
+  animation: petals-fall linear infinite;
+  will-change: transform;
+}
+.petals__leaf {
+  display: block;
+  border-radius: 80% 0 80% 0; /* leaf / petal shape */
+  animation: petals-sway ease-in-out infinite alternate;
+}
+@keyframes petals-fall { to { transform: translateY(calc(100vh + 80px)); } }
+@keyframes petals-sway {
+  from { transform: translateX(-18px) rotate(-25deg); }
+  to   { transform: translateX(22px) rotate(35deg); }
+}
+/* fewer leaves on small screens */
+@media (max-width: 720px) { .petals__fall:nth-child(even) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .petals { display: none; } }
+
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: var(--paper); }
 ::-webkit-scrollbar-thumb { background: var(--sand-deep); border-radius: 10px; }

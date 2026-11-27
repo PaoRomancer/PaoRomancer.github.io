@@ -9,6 +9,7 @@
     <!-- Retro-print halftone corners (decor) -->
     <div class="halftone halftone--tr" aria-hidden="true"></div>
     <div class="halftone halftone--bl" aria-hidden="true"></div>
+    <DossierPetals />
 
     <DossierActionBar />
     <DossierRail />
@@ -20,6 +21,7 @@
       <DossierArchive />   <!-- 03 Honors & Awards -->
       <DossierGallery />   <!-- 04 University Expertise -->
       <DossierContact />   <!-- 05 Get in Contact -->
+      <DossierStation />   <!-- interlude: Phra Chom Klao station + train -->
       <DossierFooter />
     </main>
 
@@ -54,3 +56,4 @@ onUnmounted(() => window.removeEventListener('keydown', onEsc))
 <style src="../assets/css/dossier/5-gallery.css"></style>
 <style src="../assets/css/dossier/6-contact.css"></style>
 <style src="../assets/css/dossier/7-responsive.css"></style>
+<style src="../assets/css/dossier/8-station.css"></style>

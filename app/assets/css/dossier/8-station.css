@@ -1,0 +1,166 @@
+/* =========================================================
+   INTERLUDE — Phra Chom Klao station (between Contact and Footer)
+   A train loops in, stops at the platform, then departs.
+   ========================================================= */
+.station {
+  --rail: 14px;
+  --loop: 20s;
+  position: relative;
+  z-index: 1;
+  height: 300px;
+  margin-top: 56px;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* keyframes run only while the scene is on screen */
+.station:not(.is-live) *,
+.station:not(.is-live) *::before,
+.station:not(.is-live) *::after { animation-play-state: paused !important; }
+
+/* ---------- backdrop ---------- */
+.station__hills {
+  position: absolute; left: 0; right: 0; bottom: var(--rail);
+  width: 100%; height: 70px;
+}
+.station__hills path { fill: var(--sand); opacity: 0.6; }
+
+.station__tree {
+  position: absolute; left: 4%; bottom: var(--rail);
+  height: 180px; width: auto;
+}
+.station__bloom { transform-box: fill-box; transform-origin: 50% 100%; animation: bloom-sway 6s ease-in-out infinite alternate; }
+
+.station__tower {
+  position: absolute; right: 9%; bottom: var(--rail);
+  height: 270px; width: auto;
+}
+.station__beacon { animation: beacon 1.6s steps(1, end) infinite; }
+.station__flag > g { transform-box: fill-box; transform-origin: 0 50%; animation: flag-wave 1.4s ease-in-out infinite alternate; }
+
+/* ---------- platform + sign ---------- */
+.station__platform {
+  position: absolute; left: 18%; width: 44%; bottom: var(--rail);
+  height: 30px;
+  background: var(--sand-deep);
+  border-top: 4px solid #E2B33A; /* platform safety line */
+  box-shadow: inset 0 -6px 0 rgba(43, 26, 20, 0.12);
+}
+.station-sign {
+  position: absolute; left: 31%; bottom: calc(var(--rail) + 30px);
+  display: flex; flex-direction: column; align-items: center;
+  transform-origin: 50% 100%;
+}
+.station-sign__board {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 22px 7px;
+  background: #FFFDF7;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 0 6px 14px -6px rgba(43, 26, 20, 0.45);
+}
+.station-sign__th { font: 700 26px/1.15 'IBM Plex Sans Thai', var(--f-body); color: var(--ink); white-space: nowrap; }
+.station-sign__en { font: 600 10px/1 var(--f-body); letter-spacing: 0.22em; color: var(--ink-2); white-space: nowrap; }
+.station-sign__post {
+  position: absolute; bottom: 0;
+  width: 7px; height: 76px;
+  background: #FFFDF7;
+  border: 1.5px solid var(--ink);
+  border-bottom-width: 6px;
+}
+.station-sign__post:nth-of-type(1) { left: 24%; }
+.station-sign__post:nth-of-type(2) { right: 24%; }
+.station-sign { padding-bottom: 70px; }
+
+/* ---------- track ---------- */
+.station__track {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: var(--rail);
+  background:
+    linear-gradient(var(--ink), var(--ink)) top / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink-2) 0 9px, transparent 9px 26px) 0 4px / 100% 6px no-repeat,
+    var(--sand-deep);
+}
+
+/* ---------- train ---------- */
+.train-run {
+  position: absolute; left: 0; bottom: calc(var(--rail) - 4px);
+  width: 100%;
+  animation: train-outer var(--loop) infinite;
+}
+.train {
+  width: max-content;
+  animation: train-inner var(--loop) infinite;
+}
+.train svg { display: block; height: 96px; width: auto; }
+
+.wheel { transform-box: fill-box; transform-origin: center; animation: wheel-spin var(--loop) infinite; }
+.lamp { animation: lamp 1.2s ease-in-out infinite alternate; }
+.puff { fill: rgba(91, 70, 58, 0.35); transform-box: fill-box; transform-origin: center; opacity: 0; animation: puff 1.5s ease-out infinite; }
+.puff--2 { animation-delay: 0.5s; }
+.puff--3 { animation-delay: 1s; }
+
+/* outer moves 0 → 64% of the scene (arrive), holds, then → 100% (depart) */
+@keyframes train-outer {
+  0%      { transform: translateX(0);   animation-timing-function: cubic-bezier(0.25, 0.6, 0.35, 1); }
+  40%     { transform: translateX(64%); }
+  55%     { transform: translateX(64%); animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.5); }
+  85%, 100% { transform: translateX(100%); }
+}
+/* inner starts one train-length to the left, so the train enters from off-screen and leaves fully */
+@keyframes train-inner {
+  0%, 55% { transform: translateX(-100%); animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.5); }
+  85%, 100% { transform: translateX(0); }
+}
+@keyframes wheel-spin {
+  0%      { transform: rotate(0deg);    animation-timing-function: cubic-bezier(0.25, 0.6, 0.35, 1); }
+  40%, 55% { transform: rotate(1440deg); animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.5); }
+  85%, 100% { transform: rotate(2880deg); }
+}
+@keyframes puff {
+  0%   { opacity: 0.9; transform: translate(0, 0) scale(0.5); }
+  100% { opacity: 0;   transform: translate(-26px, -30px) scale(2.2); }
+}
+@keyframes lamp { from { fill: #FFF3C4; } to { fill: #FFD66B; } }
+@keyframes beacon { 0% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes flag-wave { from { transform: skewY(-6deg) scaleX(0.94); } to { transform: skewY(5deg) scaleX(1); } }
+@keyframes bloom-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+
+/* ---------- petals ---------- */
+.petal {
+  position: absolute; top: 60px;
+  left: calc(4% + var(--i) * 18px);
+  width: 9px; height: 6px;
+  border-radius: 60% 40% 60% 40%;
+  background: #E7A3BE;
+  opacity: 0;
+  animation: petal-fall 7s linear infinite;
+  animation-delay: calc(var(--i) * -1.1s);
+}
+.petal:nth-child(even) { background: #F2C4D4; }
+@keyframes petal-fall {
+  0%   { opacity: 0;   transform: translate(0, 0) rotate(0deg); }
+  10%  { opacity: 0.9; }
+  50%  { transform: translate(40px, 110px) rotate(200deg); }
+  90%  { opacity: 0.8; }
+  100% { opacity: 0;   transform: translate(90px, 220px) rotate(420deg); }
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 720px) {
+  .station { height: 230px; margin-top: 32px; }
+  .train svg { height: 64px; }
+  .station__tower { height: 190px; right: 4%; }
+  .station__tree { height: 120px; left: -4%; }
+  .station__platform { left: 12%; width: 60%; height: 22px; }
+  .station-sign { left: 22%; bottom: calc(var(--rail) + 22px); transform: scale(0.72); }
+  .petal { top: 40px; }
+}
+
+/* ---------- reduced motion: train waits at the platform ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .station *, .station *::before, .station *::after { animation: none !important; }
+  .train-run { transform: translateX(64%); }
+  .train { transform: translateX(-100%); }
+  .petal, .puff { display: none; }
+}

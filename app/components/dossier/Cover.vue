@@ -6,8 +6,8 @@
       <div class="cover__copy">
         <p class="stamp cv-rise"><span class="stamp__dot" aria-hidden="true"></span>{{ t('cover_stamp') }}</p>
         <h1 class="cover__name">
-          <span class="cover__line"><span class="cv-line">Aung-Pao</span></span>
-          <span class="cover__line"><em class="cv-line">Natthawit</em></span>
+          <span class="cover__line"><span class="cv-line">Natthawit</span></span>
+          <span class="cover__line"><em class="cv-line">Nowanghan</em></span>
         </h1>
         <p class="cover__role cv-rise">{{ t('cover_role') }}</p>
         <p class="cover__lede cv-rise" v-html="t('cover_lede_html')"></p>
@@ -56,7 +56,7 @@
                 </div>
 
                 <div class="badge-photo">
-                  <img src="/images/profile2.jpg" alt="Natthawit" draggable="false" />
+                  <img src="/images/my_profile.png" alt="Natthawit" draggable="false" />
                 </div>
 
                 <p class="badge-name">Natthawit</p>

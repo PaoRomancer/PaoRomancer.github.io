@@ -158,32 +158,32 @@ export const awards = [
 // layout: feature | portrait | wide | square  ·  chapter: lab | build | campus
 export const gallery = [
   {
-    image: '', layout: 'feature', chapter: 'lab', place: 'KMITL', year: '2025',
+    image: '/images/gallery/pic_kmitl_01.jpg', layout: 'feature', chapter: 'lab', place: 'KMITL', year: '2025',
     title: { en: 'Late night at the embedded lab', th: 'คืนหนึ่งในแล็บสมองกลฝังตัว' },
     caption: { en: 'Flashing firmware and chasing a timing bug on the bench oscilloscope.', th: 'แฟลชเฟิร์มแวร์และไล่หาบั๊กเรื่องจังหวะเวลาด้วยออสซิลโลสโคป' }
   },
   {
-    image: '', layout: 'portrait', chapter: 'build', place: 'KMITL', year: '2025',
+    image: '/images/gallery/pic_kmitl_02.jpg', layout: 'portrait', chapter: 'build', place: 'KMITL', year: '2025',
     title: { en: 'Soldering the first prototype', th: 'บัดกรีต้นแบบตัวแรก' },
     caption: { en: 'From breadboard to a hand-soldered board that survived the demo.', th: 'จากเบรดบอร์ดสู่แผงวงจรบัดกรีมือที่รอดมาจนถึงวันเดโม' }
   },
   {
-    image: '', layout: 'wide', chapter: 'build', place: 'KMITL', year: '2024',
+    image: '/images/gallery/pic_kmitl_03.jpg', layout: 'wide', chapter: 'build', place: 'KMITL', year: '2024',
     title: { en: 'Project day at the faculty', th: 'วันนำเสนอโปรเจกต์ที่คณะ' },
     caption: { en: 'Showing a working build to lecturers and visitors.', th: 'นำเสนองานที่ใช้งานได้จริงให้อาจารย์และผู้มาเยี่ยมชม' }
   },
   {
-    image: '', layout: 'square', chapter: 'lab', place: 'KMITL', year: '2024',
-    title: { en: 'Network lab', th: 'แล็บเครือข่าย' },
-    caption: { en: 'Racking, cabling and configuring switches.', th: 'ติดตั้งแร็ก เดินสาย และตั้งค่าสวิตช์' }
-  },
-  {
-    image: '', layout: 'square', chapter: 'campus', place: 'KMITL', year: '2024',
+    image: '/images/gallery/pic_kmitl_04.jpg', layout: 'square', chapter: 'campus', place: 'KMITL', year: '2024',
     title: { en: 'Hackathon weekend', th: 'สุดสัปดาห์แฮกกาธอน' },
     caption: { en: 'Forty-eight hours, one team, too much coffee.', th: 'สี่สิบแปดชั่วโมง หนึ่งทีม กับกาแฟอีกหลายแก้ว' }
   },
   {
-    image: '', layout: 'square', chapter: 'campus', place: 'KMITL', year: '2023',
+    image: '/images/gallery/pic_kmitl_05.jpg', layout: 'square', chapter: 'campus', place: 'KMITL', year: '2023',
+    title: { en: 'Faculty activities', th: 'กิจกรรมคณะ' },
+    caption: { en: 'Workshops, open house and helping the juniors.', th: 'เวิร์กช็อป งานเปิดบ้าน และช่วยรุ่นน้อง' }
+  },
+  {
+    image: '/images/gallery/pic_kmitl_06.jpg', layout: 'square', chapter: 'campus', place: 'KMITL', year: '2023',
     title: { en: 'Faculty activities', th: 'กิจกรรมคณะ' },
     caption: { en: 'Workshops, open house and helping the juniors.', th: 'เวิร์กช็อป งานเปิดบ้าน และช่วยรุ่นน้อง' }
   }
