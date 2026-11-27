@@ -1,0 +1,189 @@
+/* =========================================================
+   05 — GET IN CONTACT (the wire office / telegraph)
+   ========================================================= */
+.wire-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start; }
+@media (min-width: 1081px) { .wire-grid { padding-left: 64px; } }
+
+/* telegraph key + signal lamp */
+.telegraph {
+  position: relative; display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 18px;
+  padding: 22px 22px 16px; border: 1px solid var(--line); border-radius: 14px;
+  background: linear-gradient(180deg, rgba(251, 248, 241, 0.9), rgba(239, 229, 207, 0.9));
+  box-shadow: inset 0 1px 0 #fff, 0 12px 24px -16px rgba(43, 26, 20, 0.4);
+}
+.telegraph__lamp {
+  position: relative; width: 46px; height: 46px; border-radius: 50%; margin-bottom: 18px;
+  background: radial-gradient(circle at 50% 50%, #c9b896, #8a7a5c); box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.5), 0 3px 6px rgba(43, 26, 20, 0.3);
+  display: grid; place-items: center;
+}
+.telegraph__lamp span { width: 26px; height: 26px; border-radius: 50%; background: #5a1a1f; animation: tg-lamp 3.4s linear infinite; }
+.telegraph__key { width: 100%; max-width: 300px; height: auto; overflow: visible; }
+.telegraph__lever { transform-box: view-box; transform-origin: 176px 54px; animation: tg-lever 3.4s linear infinite; }
+.telegraph.is-sending .telegraph__lamp span, .telegraph.is-sending .telegraph__lever { animation-duration: 0.9s; }
+.telegraph__label { grid-column: 1 / -1; font: 600 12px/1 var(--f-mono); letter-spacing: 0.3em; color: var(--ink-3); }
+
+/* "H I" in Morse:  ····  ··  — lamp and lever share one timeline */
+@keyframes tg-lamp {
+  0%, 2.9%, 6%, 8.9%, 12%, 14.9%, 18%, 20.9%, 30%, 32.9%, 36%, 38.9% { background: #d6303f; box-shadow: 0 0 16px 5px rgba(214, 48, 63, 0.55); }
+  3%, 5.9%, 9%, 11.9%, 15%, 17.9%, 21%, 29.9%, 33%, 35.9%, 39%, 100% { background: #5a1a1f; box-shadow: none; }
+}
+@keyframes tg-lever {
+  0%, 2.9%, 6%, 8.9%, 12%, 14.9%, 18%, 20.9%, 30%, 32.9%, 36%, 38.9% { transform: rotate(-5deg); }
+  3%, 5.9%, 9%, 11.9%, 15%, 17.9%, 21%, 29.9%, 33%, 35.9%, 39%, 100% { transform: rotate(0deg); }
+}
+
+/* paper ticker tape printing Morse */
+.ticker-tape {
+  position: relative; margin: 18px 0 34px; overflow: hidden; height: 40px;
+  background: repeating-linear-gradient(90deg, #f7efdc 0 60px, #f3e8d0 60px 61px);
+  border-top: 1px solid rgba(43, 26, 20, 0.2); border-bottom: 1px solid rgba(43, 26, 20, 0.2);
+  box-shadow: 0 6px 12px -8px rgba(43, 26, 20, 0.35);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  transform: rotate(-0.6deg);
+}
+.ticker-tape__track { display: flex; width: max-content; height: 100%; align-items: center; animation: tg-tape 28s linear infinite; }
+.ticker-tape__track span { padding-right: 60px; white-space: nowrap; font: 700 18px/1 var(--f-mono); letter-spacing: 0.12em; color: var(--oxblood); }
+@keyframes tg-tape { to { transform: translateX(-50%); } }
+
+/* address book */
+.wire-book { margin: 0; border-top: 1.5px solid var(--ink); }
+.wire-book > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px dashed rgba(43, 26, 20, 0.25); }
+.wire-book dt { font: 500 10.5px/1.4 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); }
+.wire-book dd { margin: 0; font: 500 19px/1.3 var(--f-display); color: var(--ink); overflow-wrap: anywhere; }
+.wire-book a { color: inherit; text-decoration: none; background: linear-gradient(var(--oxblood), var(--oxblood)) 0 100% / 0 1.5px no-repeat; transition: background-size .35s var(--ease), color .3s; }
+.wire-book a:hover { color: var(--oxblood); background-size: 100% 1.5px; }
+.wire-book__lines { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+
+/* the telegram blank */
+.telegram {
+  position: relative; padding: 0 38px 34px; color: var(--ink);
+  background:
+    radial-gradient(circle at 92% 8%, rgba(140, 90, 40, 0.1), transparent 6%),
+    linear-gradient(180deg, #f8efd9, #f1e3c2);
+  box-shadow: 0 2px 0 #e2cc9c, 0 30px 60px -24px rgba(43, 26, 20, 0.5), inset 0 0 50px rgba(120, 75, 30, 0.14);
+  transform: rotate(0.8deg);
+}
+.telegram::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.telegram__band { height: 14px; margin: 0 -38px 22px; background: repeating-linear-gradient(-45deg, var(--oxblood) 0 10px, #f8efd9 10px 20px, var(--ink) 20px 30px, #f8efd9 30px 40px); }
+.telegram__head { text-align: center; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 3px double var(--ink); }
+.telegram__brand { margin: 0; font: 700 clamp(38px, 4.4vw, 56px)/1 var(--f-display); letter-spacing: 0.18em; text-transform: uppercase; color: var(--oxblood); }
+.telegram__office { margin: 6px 0 14px; font: 500 10.5px/1.4 var(--f-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-2); }
+.telegram__meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid rgba(43, 26, 20, 0.35); }
+.telegram__meta > div { padding: 6px 8px; text-align: left; }
+.telegram__meta > div + div { border-left: 1px solid rgba(43, 26, 20, 0.35); }
+.telegram__meta dt { font: 500 8.5px/1.3 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
+.telegram__meta dd { margin: 2px 0 0; font: 600 12px/1.3 var(--f-mono); color: var(--ink); }
+
+.telegram__row { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(43, 26, 20, 0.3); }
+.telegram__label { font: 600 11px/1.4 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-2); }
+.telegram__fixed { font: 600 15px/1.4 var(--f-mono); letter-spacing: 0.08em; }
+.telegram input, .telegram textarea {
+  width: 100%; padding: 2px 0; border: 0; border-radius: 0; background: transparent; outline: none;
+  font: 600 15px/1.6 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); caret-color: var(--oxblood);
+}
+.telegram input::placeholder, .telegram textarea::placeholder { color: #b8a487; text-transform: none; letter-spacing: 0.02em; }
+.telegram__msg { padding: 12px 0 0; }
+.telegram__msg textarea {
+  margin-top: 6px; resize: vertical; min-height: 150px; line-height: 32px; padding: 0;
+  background: repeating-linear-gradient(180deg, transparent 0 31px, rgba(43, 26, 20, 0.28) 31px 32px);
+}
+.telegram__row:focus-within, .telegram__msg:focus-within .telegram__label { color: var(--oxblood); }
+.telegram__row:focus-within { border-bottom-color: var(--oxblood); }
+.telegram__count { margin: 10px 0 22px; text-align: right; font: 500 10.5px/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+.telegram__send {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 16px 20px;
+  border: 2px solid var(--ink); border-radius: 4px; background: var(--ink); color: var(--paper); cursor: pointer;
+  font: 700 14px/1 var(--f-mono); letter-spacing: 0.24em; text-transform: uppercase;
+  box-shadow: 4px 4px 0 var(--oxblood);
+  transition: transform .15s ease, box-shadow .15s ease, background-color .3s;
+}
+.telegram__send:hover { background: var(--oxblood); border-color: var(--oxblood); box-shadow: 4px 4px 0 var(--ink); }
+.telegram__send:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+.telegram__send:disabled { cursor: progress; opacity: 0.85; }
+.telegram__send-dot { width: 9px; height: 9px; border-radius: 50%; background: #d6303f; animation: tg-lamp 3.4s linear infinite; }
+.telegram.is-sending .telegram__send-dot { animation-duration: 0.9s; }
+.telegram__err { margin: 12px 0 0; font: 500 12px/1.5 var(--f-mono); color: var(--oxblood); }
+
+/* delivery stamp + paper jolt */
+.telegram__stamp {
+  position: absolute; z-index: 3; right: 40px; bottom: 150px;
+  padding: 10px 20px; border: 4px double var(--oxblood); border-radius: 8px;
+  font: 800 26px/1 var(--f-mono); letter-spacing: 0.24em; text-transform: uppercase; color: var(--oxblood);
+  background: rgba(248, 239, 217, 0.5); mix-blend-mode: multiply;
+  animation: tg-stamp .55s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.telegram__stamp--fail { color: #5a1a1f; border-color: #5a1a1f; }
+@keyframes tg-stamp {
+  0% { opacity: 0; transform: scale(2.6) rotate(-28deg); }
+  60% { opacity: 1; transform: scale(0.92) rotate(-10deg); }
+  100% { opacity: 0.9; transform: scale(1) rotate(-12deg); }
+}
+.telegram.is-sent { animation: tg-jolt .5s ease .1s; }
+@keyframes tg-jolt {
+  0%, 100% { transform: rotate(0.8deg); }
+  30% { transform: rotate(0.8deg) translateY(4px) scale(0.995); }
+  60% { transform: rotate(0.6deg) translateY(-2px); }
+}
+
+/* site footer — the back page */
+.site-foot {
+  position: relative; z-index: 10;
+  padding: 88px clamp(24px, 5vw, 80px) 28px;
+  background: var(--oxblood-deep); color: var(--paper);
+  background-image: radial-gradient(rgba(245, 239, 225, 0.09) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+}
+.site-foot__inner, .site-foot__base { max-width: 1240px; margin: 0 auto; }
+@media (min-width: 1081px) { .site-foot__inner, .site-foot__base { padding-left: 64px; } }
+.site-foot__inner { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 48px; padding-bottom: 56px; border-bottom: 1px solid rgba(245, 239, 225, 0.25); }
+.site-foot__name { margin: 0; font: 500 clamp(48px, 6vw, 84px)/0.9 var(--f-display); letter-spacing: -0.035em; }
+.site-foot__name em { font-style: italic; color: var(--sand); }
+.site-foot__line { margin: 18px 0 26px; max-width: 30em; font: 400 15px/1.6 var(--f-body); color: rgba(245, 239, 225, 0.75); }
+.site-foot__cta {
+  display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border: 1.5px solid var(--sand); border-radius: 999px;
+  font: 600 13px/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--sand); text-decoration: none;
+  transition: background .3s var(--ease), color .3s var(--ease);
+}
+.site-foot__cta:hover { background: var(--sand); color: var(--oxblood-deep); }
+.site-foot__col { display: flex; flex-direction: column; gap: 12px; font: 400 15px/1.4 var(--f-body); }
+.site-foot__col a, .site-foot__col span { color: rgba(245, 239, 225, 0.85); text-decoration: none; overflow-wrap: anywhere; }
+.site-foot__col a { transition: color .25s var(--ease), transform .25s var(--ease); }
+.site-foot__col a:hover { color: var(--sand); transform: translateX(4px); }
+.site-foot__k { margin: 0 0 6px; padding-bottom: 10px; border-bottom: 1px solid rgba(245, 239, 225, 0.25); font: 400 13px/1 var(--f-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--sand); }
+.site-foot__no { display: inline-block; min-width: 2.2em; font: italic 300 14px/1 var(--f-display); color: var(--sand); }
+.site-foot__base {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding-top: 22px;
+  font: 400 12px/1.5 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: rgba(245, 239, 225, 0.6);
+}
+.site-foot__base a { color: var(--paper); text-decoration: none; }
+.site-foot__base a:hover { color: var(--sand); }
+@media (max-width: 1080px) { .site-foot__inner { grid-template-columns: repeat(3, minmax(0, 1fr)); } .site-foot__mast { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .site-foot { padding-top: 64px; } .site-foot__inner { grid-template-columns: 1fr; gap: 36px; } }
+
+:lang(th) .archive-doc__head, :lang(th) .archive-doc__link, :lang(th) .archive-doc__sign-label, :lang(th) .telegram__label,
+:lang(th) .telegram__office, :lang(th) .telegram__meta dt, :lang(th) .telegram__count, :lang(th) .telegram__send,
+:lang(th) .wire-book dt, :lang(th) .site-foot__k, :lang(th) .site-foot__base, :lang(th) .telegram__stamp { letter-spacing: 0.02em; }
+
+@media (max-width: 1080px) {
+  .wire-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .archive-view { grid-template-columns: 1fr; padding: 32px 24px; }
+}
+@media (max-width: 860px) {
+  .archive-doc__paper { grid-template-columns: 1fr; gap: 26px; padding: 32px 24px 34px; min-height: 0; }
+  .archive-seal { right: 14px; bottom: 18px; width: 92px; height: 92px; }
+  .archive-doc__photo { max-width: 360px; }
+}
+@media (max-width: 768px) {
+  .archive-section, .wire-section { padding-top: 88px; padding-bottom: 88px; }
+  .archive-doc__stamp { display: none; }
+  .telegram { padding: 0 20px 26px; }
+  .telegram__band { margin: 0 -20px 18px; }
+  .telegram__row { grid-template-columns: 1fr; gap: 4px; }
+  .wire-book > div { grid-template-columns: 1fr; gap: 4px; }
+  .telegram__stamp { right: 16px; font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .telegraph__lamp span, .telegraph__lever, .ticker-tape__track, .telegram__send-dot { animation: none; }
+}

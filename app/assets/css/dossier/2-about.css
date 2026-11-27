@@ -1,0 +1,163 @@
+/* =========================================================
+   01 — ABOUT ME (engineering dossier)
+   ========================================================= */
+.about-section {
+  position: relative;
+  z-index: 10;
+  padding: 120px clamp(24px, 5vw, 80px) 120px;
+  border-top: 1px solid var(--line);
+}
+.about-section > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
+
+.folio { display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: end; margin-bottom: 48px; padding-bottom: 24px; border-bottom: 1.5px solid var(--ink); }
+.folio__num { font: italic 300 clamp(72px, 10vw, 140px)/0.8 var(--f-display); color: transparent; -webkit-text-stroke: 1.2px var(--oxblood); user-select: none; }
+.folio__title { margin: 0; font: 500 clamp(40px, 5.5vw, 76px)/1 var(--f-display); letter-spacing: -0.03em; }
+.folio__title em { font-style: italic; font-weight: 300; color: var(--oxblood); }
+
+.about-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: start; }
+
+/* folder tabs */
+.file-tabs { display: flex; gap: 6px; padding-left: 22px; position: relative; z-index: 2; }
+.file-tab {
+  position: relative; display: inline-flex; align-items: center; gap: 10px;
+  padding: 12px 20px 14px; margin-bottom: -2px;
+  border: 1px solid rgba(43, 26, 20, 0.16); border-bottom: 0; border-radius: 14px 14px 0 0;
+  background: linear-gradient(180deg, #ecdfc3, var(--sand));
+  font: 600 12px/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2);
+  cursor: pointer; transition: background .3s, color .3s, transform .3s var(--ease);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.file-tab:hover { transform: translateY(-3px); color: var(--ink); }
+.file-tab[aria-selected="true"] { background: var(--card); color: var(--oxblood); transform: none; z-index: 3; }
+.file-tab__no {
+  display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  border: 1.5px solid currentColor; font-size: 10px; letter-spacing: 0;
+}
+
+/* the paper sheet (stacked pages, punched holes, ruled lines) */
+.file-sheet {
+  position: relative;
+  min-height: 520px;
+  padding: 40px 44px 44px 72px;
+  border-radius: 4px 18px 18px 18px;
+  border: 1px solid rgba(43, 26, 20, 0.14);
+  background:
+    linear-gradient(90deg, transparent 54px, rgba(121, 13, 22, 0.25) 54px 55.5px, transparent 55.5px),
+    repeating-linear-gradient(180deg, transparent 0 33px, rgba(43, 26, 20, 0.06) 33px 34px),
+    var(--card);
+  box-shadow:
+    0 1px 0 #fff inset,
+    5px 5px 0 #efe5cf, 5px 5px 0 1px rgba(43, 26, 20, 0.08),
+    10px 10px 0 var(--sand), 10px 10px 0 1px rgba(43, 26, 20, 0.08),
+    0 26px 50px -20px rgba(43, 26, 20, 0.3);
+}
+.file-sheet::before { /* punched holes */
+  content: ""; position: absolute; left: 20px; top: 50px; bottom: 50px; width: 16px;
+  background: radial-gradient(circle at 8px 8px, var(--paper) 6px, rgba(43, 26, 20, 0.25) 6.5px, transparent 7.5px) 0 0 / 16px 33.33% repeat-y;
+}
+.file-clip { position: absolute; top: -26px; right: 46px; width: 26px; height: 64px; filter: drop-shadow(1px 2px 1px rgba(43, 26, 20, 0.25)); }
+
+.sheet-head {
+  display: flex; justify-content: space-between; gap: 12px; margin-bottom: 26px; padding-bottom: 12px;
+  border-bottom: 1.5px solid var(--ink);
+  font: 600 11px/1.4 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink);
+}
+.sheet-head span:last-child { color: var(--ink-3); }
+
+/* A — profile */
+.dossier-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin: 0 0 26px; }
+.dossier-fields > div { padding: 10px 0; border-bottom: 1px dashed rgba(43, 26, 20, 0.22); }
+.dossier-fields dt { font: 500 10px/1.4 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); }
+.dossier-fields dd { margin: 3px 0 0; font: 500 18px/1.3 var(--f-display); color: var(--ink); }
+.dossier-fields dd em { font-style: italic; font-weight: 300; color: var(--oxblood); }
+.dossier-notes p { margin: 0 0 14px; font-size: 15.5px; line-height: 1.75; color: var(--ink-2); }
+.dossier-notes .dossier-hello { font: italic 400 26px/1.3 var(--f-display); color: var(--ink); margin-bottom: 10px; }
+
+.dossier-stamps { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 22px 0 6px; }
+.dossier-stamps--end { justify-content: flex-end; margin-top: 10px; }
+.rubber {
+  display: inline-block; padding: 6px 14px;
+  border: 2.5px solid var(--oxblood); border-radius: 6px;
+  font: 700 13px/1 var(--f-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--oxblood);
+  transform: rotate(var(--rot, 0deg));
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 60%, rgba(0, 0, 0, 0.75) 61%, #000 75%);
+  mask-image: radial-gradient(circle at 30% 40%, #000 60%, rgba(0, 0, 0, 0.75) 61%, #000 75%);
+}
+.rubber--solid { padding: 9px 18px; font-size: 15px; box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 3.5px var(--oxblood); }
+
+.issued { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: rgba(245, 239, 225, 0.6); }
+.issued__label { margin: 0 0 8px; font: 500 10px/1.4 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); }
+.issued__list { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
+.issued__list li { font: 500 13px/1.5 var(--f-mono); color: var(--ink); }
+.issued__list li::before { content: "□ "; color: var(--oxblood); }
+
+/* B — education ledger */
+.ledger-edu { list-style: none; margin: 0; padding: 0 0 0 30px; position: relative; }
+.ledger-edu::before {
+  content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 1.5px;
+  background: repeating-linear-gradient(to bottom, var(--oxblood) 0 4px, transparent 4px 9px);
+}
+.ledger-edu__entry { position: relative; padding-bottom: 26px; }
+.ledger-edu__entry + .ledger-edu__entry { padding-top: 22px; border-top: 1px dashed rgba(43, 26, 20, 0.18); }
+.ledger-edu__mark { position: absolute; left: -30px; top: 3px; width: 13px; height: 13px; border-radius: 3px; transform: rotate(45deg); background: var(--card); border: 2px solid var(--oxblood); }
+.ledger-edu__entry + .ledger-edu__entry .ledger-edu__mark { top: 25px; }
+.ledger-edu__entry:first-child .ledger-edu__mark { background: var(--oxblood); }
+.ledger-edu__top { display: flex; justify-content: space-between; gap: 12px; font: 600 11px/1.4 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.ledger-edu__entry-no { color: var(--ink-3); }
+.ledger-edu__year { color: var(--oxblood); }
+.ledger-edu__body { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; margin-top: 10px; }
+.ledger-edu__logo { width: 48px; height: 48px; border-radius: 50%; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; padding: 5px; box-shadow: 0 3px 8px rgba(43, 26, 20, 0.1); }
+.ledger-edu__logo img { width: 100%; height: 100%; object-fit: contain; }
+.ledger-edu__school { overflow-wrap: anywhere; margin: 0; font: 500 21px/1.25 var(--f-display); color: var(--ink); }
+.ledger-edu__major { margin: 4px 0 0; font: 500 12px/1.5 var(--f-mono); letter-spacing: 0.04em; color: var(--oxblood); }
+.ledger-edu__info { margin: 8px 0 0; font-size: 15px; line-height: 1.7; color: var(--ink-2); }
+
+/* C — skill calibration */
+.calib-note { margin: 0 0 18px; font: 500 11px/1.4 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
+.calib { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.calib__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.calib__idx { font: 600 11px/1 var(--f-mono); color: var(--ink-3); }
+.calib__name { flex: 1; font: 500 18px/1.2 var(--f-display); color: var(--ink); }
+.calib__val { font: 600 15px/1 var(--f-mono); color: var(--oxblood); font-variant-numeric: tabular-nums; }
+.calib__val small { font-size: 10px; color: var(--ink-3); margin-left: 2px; }
+.calib__gauge {
+  position: relative; height: 14px; border: 1px solid rgba(43, 26, 20, 0.3); border-radius: 3px;
+  background:
+    repeating-linear-gradient(90deg, rgba(43, 26, 20, 0.35) 0 1px, transparent 1px 10%) 0 100% / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, rgba(43, 26, 20, 0.18) 0 1px, transparent 1px 2%) 0 100% / 100% 3px no-repeat,
+    #f6efdf;
+  overflow: hidden;
+}
+.calib__fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: repeating-linear-gradient(-45deg, var(--oxblood) 0 6px, #8f1a24 6px 12px);
+  box-shadow: 2px 0 0 var(--ink);
+}
+.calib-scale { display: flex; justify-content: space-between; margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line); font: 500 10px/1 var(--f-mono); color: var(--ink-3); }
+
+/* dock: where the ID card lands */
+.dock {
+  position: relative; margin-top: 50px; min-height: 600px;
+  border: 1.5px dashed rgba(121, 13, 22, 0.35); border-radius: 26px;
+  background: repeating-linear-gradient(-45deg, rgba(229, 211, 175, 0.3) 0 10px, rgba(229, 211, 175, 0.1) 10px 20px);
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18px;
+}
+.dock__tape {
+  position: absolute; top: 18px; width: 92px; height: 26px;
+  background: rgba(236, 223, 195, 0.85);
+  box-shadow: 0 1px 2px rgba(43, 26, 20, 0.15);
+  clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 94%, 0 45%);
+}
+.dock__tape--l { left: 22px; transform: rotate(-8deg); }
+.dock__tape--r { right: 22px; transform: rotate(7deg); }
+.dock__caption { font: 500 11px/1.4 var(--f-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); }
+
+:lang(th) .folio__title, :lang(th) .dossier-fields dd, :lang(th) .ledger-edu__school { line-height: 1.4; letter-spacing: 0; }
+:lang(th) .dossier-notes .dossier-hello { line-height: 1.5; }
+/* Wide tracking suits Latin caps but scatters Thai glyphs */
+:lang(th) .file-tab, :lang(th) .sheet-head, :lang(th) .calib-note, :lang(th) .dossier-fields dt,
+:lang(th) .stamp, :lang(th) .cover__role,
+:lang(th) .spec dt, :lang(th) .cover__hint, :lang(th) .badge-fac, :lang(th) .badge-meta dt, :lang(th) .badge-foot,
+:lang(th) .badge-sign__label, :lang(th) .dock__caption, :lang(th) .issued__label, :lang(th) .ledger-edu__top,
+:lang(th) .rubber { letter-spacing: 0.02em; }

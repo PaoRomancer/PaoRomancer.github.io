@@ -1,723 +1,265 @@
+<!--
+  Preloader: a closed book on the desk → the cover swings open → a few pages riffle
+  while the counter runs → the camera dives into the contents page until the paper
+  fills the screen → fade into the site (same paper colour, so it feels seamless).
+-->
 <template>
-  <Transition name="preloader-exit">
-    <div v-if="visible" class="preloader" @click.prevent>
-      
-      <!-- Hex Matrix Background -->
-      <canvas ref="matrixCanvas" class="matrix-canvas"></canvas>
-      
-      <!-- Scan Lines Overlay -->
-      <div class="scanlines"></div>
+  <Transition name="pl-exit">
+    <div v-if="visible" class="pl" aria-busy="true" aria-label="Loading">
+      <div class="pl-stage" ref="stage">
+        <div class="pl-book" ref="book">
+          <span class="pl-shadow" aria-hidden="true"></span>
 
-      <!-- Floating Particles -->
-      <div class="preloader-particles" aria-hidden="true">
-        <span v-for="n in 20" :key="n" class="p-dot" :style="{ '--i': n }"></span>
-      </div>
-
-      <!-- Main Content Wrapper -->
-      <div class="preloader-content">
-
-        <!-- Top: System Header -->
-        <div class="sys-header">
-          <div class="sys-header__left">
-            <span class="sys-dot"></span>
-            <span class="sys-label">SYS.BOOT_v2.6</span>
-          </div>
-          <span class="sys-label sys-label--dim">{{ currentTime }}</span>
-        </div>
-
-        <!-- Center Block -->
-        <div class="center-block">
-          
-          <!-- Glitch Logo -->
-          <div class="logo-wrapper">
-            <h1 class="glitch-logo" data-text="NATTHAWIT">NATTHAWIT</h1>
-            <p class="logo-subtitle">
-              <span class="bracket">[</span> PORTFOLIO SYSTEM <span class="bracket">]</span>
-            </p>
-          </div>
-
-          <!-- Hex Ring Spinner -->
-          <div class="hex-spinner" aria-hidden="true">
-            <div class="hex-ring hex-ring--1"></div>
-            <div class="hex-ring hex-ring--2"></div>
-            <div class="hex-ring hex-ring--3"></div>
-            <div class="hex-core"></div>
-          </div>
-
-          <!-- Progress Bar -->
-          <div class="progress-wrapper">
-            <div class="progress-track">
-              <div class="progress-fill" ref="progressFillEl"></div>
-              <div class="progress-glow" ref="progressGlowEl"></div>
-            </div>
-            <div class="progress-info">
-              <span class="progress-label" ref="statusLabelEl">INITIALIZING CORE...</span>
-              <span class="progress-pct" ref="statusPctEl">0%</span>
+          <!-- right-hand page: the table of contents we zoom into -->
+          <div class="pl-page" ref="page">
+            <div class="pl-page__inner" ref="pageInner">
+              <p class="pl-page__head">Contents</p>
+              <ol class="pl-toc">
+                <li v-for="(item, i) in toc" :key="item"><span>{{ String(i).padStart(2, '0') }}</span>{{ item }}<i></i></li>
+              </ol>
+              <p class="pl-page__count"><span>Loading</span><b ref="count">0</b>%</p>
             </div>
           </div>
 
-          <!-- Boot Log -->
-          <div class="boot-log" ref="bootLogEl">
-            <div
-              v-for="(line, i) in visibleBootLines"
-              :key="i"
-              class="boot-line"
-              :class="{ 'boot-line--latest': i === visibleBootLines.length - 1 }"
-            >
-              <span class="ok-tag">
-                <span class="ok-bracket">[</span><span class="ok-text"> OK </span><span class="ok-bracket">]</span>
-              </span>
-              <span class="boot-text">{{ line }}</span>
+          <!-- pages that riffle over -->
+          <div v-for="n in 3" :key="n" class="pl-flip pl-leaf" ref="leaves">
+            <div class="pl-face pl-face--front"></div>
+            <div class="pl-face pl-face--back"></div>
+          </div>
+
+          <!-- the cover -->
+          <div class="pl-flip pl-cover" ref="cover">
+            <div class="pl-face pl-face--front pl-cover__front">
+              <span class="pl-cover__spine" aria-hidden="true"></span>
+              <div class="pl-cover__frame">
+                <p class="pl-cover__vol">Vol. 2026 <span>✶</span></p>
+                <p class="pl-cover__title">Natthawit<em>.</em></p>
+                <p class="pl-cover__sub">Portfolio · Research &amp; Projects</p>
+                <p class="pl-cover__imprint">KMITL · Eng. Press</p>
+              </div>
+            </div>
+            <div class="pl-face pl-face--back pl-cover__inside">
+              <div class="pl-exlibris">
+                <span>Ex Libris</span>
+                <b>N. Pao</b>
+              </div>
             </div>
           </div>
+          <span class="pl-ribbon" aria-hidden="true"></span>
         </div>
-
-        <!-- Bottom Status Bar -->
-        <div class="bottom-bar">
-          <div class="bottom-bar__left">
-            <span class="indicator-dot"></span>
-            <span class="bottom-label">ENGINEER // IoT · WEB · AI</span>
-          </div>
-          <span class="bottom-label bottom-label--accent">KMITL STUDENT</span>
-        </div>
-
       </div>
     </div>
   </Transition>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import gsap from 'gsap'
 
 const emit = defineEmits(['complete'])
+const toc = ['Home', 'About Me', 'Research & Project', 'Honors & Awards', 'University Expertise', 'Get in Contact']
 
 const visible = ref(true)
-const currentTime = ref('')
-const progressFillEl = ref(null)
-const progressGlowEl = ref(null)
-const statusPctEl = ref(null)
-const statusLabelEl = ref(null)
-const bootLogEl = ref(null)
-const matrixCanvas = ref(null)
+const stage = ref(null)
+const book = ref(null)
+const cover = ref(null)
+const leaves = ref([])
+const page = ref(null)
+const pageInner = ref(null)
+const count = ref(null)
+let tl = null
 
-const bootMessages = [
-  'Loading kernel modules...',
-  'Mounting /dev/portfolio...',
-  'Initializing GPU pipeline...',
-  'Connecting IoT mesh network...',
-  'Compiling GSAP animation engine...',
-  'Resolving Vue 3 reactive graph...',
-  'Establishing WebSocket bridge...',
-  'Loading asset manifests...',
-  'Calibrating responsive breakpoints...',
-  'Injecting design tokens...',
-  'Spawning particle system...',
-  'Verifying SSL certificates...',
-  'Building component tree...',
-  'System ready. Launching interface...',
-]
+const finish = () => {
+  visible.value = false
+  emit('complete')
+}
 
-const statusMessages = [
-  'INITIALIZING CORE...',
-  'LOADING MODULES...',
-  'COMPILING ASSETS...',
-  'ESTABLISHING LINKS...',
-  'RENDERING ENGINE...',
-  'FINALIZING BOOT...',
-  'SYSTEM READY',
-]
-
-const visibleBootLines = ref([])
-let timeInterval = null
-let animFrame = null
-
-// Matrix rain
-const setupMatrix = () => {
-  const canvas = matrixCanvas.value
-  if (!canvas) return
-  const ctx = canvas.getContext('2d')
-  
-  canvas.width = window.innerWidth
-  canvas.height = window.innerHeight
-
-  const chars = '01アイウエオカキクケコサシスセソ<>{}[]=/\\|'
-  const fontSize = 14
-  const columns = Math.floor(canvas.width / fontSize)
-  const drops = new Array(columns).fill(1)
-
-  const draw = () => {
-    ctx.fillStyle = 'rgba(10, 10, 10, 0.08)'
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
-
-    ctx.fillStyle = 'rgba(255, 101, 101, 0.15)'
-    ctx.font = `${fontSize}px monospace`
-
-    for (let i = 0; i < drops.length; i++) {
-      const text = chars[Math.floor(Math.random() * chars.length)]
-      ctx.fillText(text, i * fontSize, drops[i] * fontSize)
-
-      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-        drops[i] = 0
-      }
-      drops[i]++
-    }
-    animFrame = requestAnimationFrame(draw)
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    count.value.textContent = '100'
+    setTimeout(finish, 400)
+    return
   }
-  draw()
-}
 
-const updateTime = () => {
-  const now = new Date()
-  currentTime.value = now.toLocaleTimeString('en-US', { hour12: false }) + '.' + String(now.getMilliseconds()).padStart(3, '0')
-}
+  const W = book.value.offsetWidth
+  const H = book.value.offsetHeight
+  // big enough for one page to cover the whole viewport
+  const zoom = Math.max(window.innerWidth / W, window.innerHeight / H) * 1.25
+  const counter = { v: 0 }
 
-onMounted(async () => {
-  updateTime()
-  timeInterval = setInterval(updateTime, 50)
-  
-  await nextTick()
-  setupMatrix()
-
-  // Main loading animation timeline
-  const tl = gsap.timeline({
-    onComplete: () => {
-      // Finish sequence
-      setTimeout(() => {
-        visible.value = false
-        emit('complete')
-      }, 100)
-    }
-  })
-
-  const totalDuration = 1.0 // seconds for entire boot sequence
-
-  // Animate progress bar
-  tl.to({}, {
-    duration: totalDuration,
-    onUpdate: function() {
-      const progress = Math.round(this.progress() * 100)
-      
-      // Update progress bar fill
-      if (progressFillEl.value) {
-        progressFillEl.value.style.width = `${progress}%`
-      }
-      if (progressGlowEl.value) {
-        progressGlowEl.value.style.left = `${progress}%`
-      }
-
-      // Update percentage text
-      if (statusPctEl.value) {
-        statusPctEl.value.textContent = `${progress}%`
-      }
-
-      // Update status label
-      if (statusLabelEl.value) {
-        const statusIdx = Math.min(
-          Math.floor((progress / 100) * statusMessages.length),
-          statusMessages.length - 1
-        )
-        statusLabelEl.value.textContent = statusMessages[statusIdx]
-      }
-
-      // Add boot lines progressively
-      const lineIdx = Math.floor((progress / 100) * bootMessages.length)
-      if (lineIdx > visibleBootLines.value.length && lineIdx <= bootMessages.length) {
-        visibleBootLines.value.push(bootMessages[lineIdx - 1])
-        // Auto-scroll boot log
-        nextTick(() => {
-          if (bootLogEl.value) {
-            bootLogEl.value.scrollTop = bootLogEl.value.scrollHeight
-          }
-        })
-      }
-    },
-    ease: 'power1.inOut'
-  })
+  tl = gsap.timeline({ onComplete: finish })
+    // 1. the closed book settles on the desk
+    .from(book.value, { y: 60, rotationX: 24, autoAlpha: 0, duration: 0.7, ease: 'power3.out' })
+    // loading counter runs underneath everything
+    .to(counter, { v: 100, duration: 1.9, ease: 'power1.inOut', onUpdate: () => { count.value.textContent = Math.round(counter.v) } }, 0.3)
+    // 2. the cover swings open; the book slides right so the spread stays centred
+    .to(cover.value, { rotationY: -180, duration: 1.05, ease: 'power3.inOut' }, 0.55)
+    .to(book.value, { x: W / 2, duration: 1.05, ease: 'power3.inOut' }, 0.55)
+    // 3. a few pages riffle over (each lands on top of the last)
+    // top sheet first (last in the DOM); each one that lands sits above the previous on the left
+    .to(leaves.value, { rotationY: -180, z: (i, el, all) => 4 + (all.length - 1 - i), duration: 0.6, stagger: { each: 0.14, from: 'end' }, ease: 'power2.inOut' }, 1.15)
+    // 4. dive into the contents page until the paper fills the screen
+    .to(book.value, { x: 0, scale: zoom, duration: 0.95, ease: 'power3.in' }, 2.25)
+    .to(pageInner.value, { autoAlpha: 0, duration: 0.45, ease: 'power1.in' }, 2.45)
+    .timeScale(1.7)   
 })
 
-onBeforeUnmount(() => {
-  if (timeInterval) clearInterval(timeInterval)
-  if (animFrame) cancelAnimationFrame(animFrame)
-})
+onBeforeUnmount(() => tl && tl.kill())
 </script>
 
 <style scoped>
-/* ===================================
-   PRELOADER — FULLSCREEN OVERLAY
-   =================================== */
-.preloader {
+.pl {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #0a0a0a;
+  display: grid;
+  place-items: center;
   overflow: hidden;
-  font-family: 'Courier New', monospace;
+  background-color: #F5EFE1;
+  background-image:
+    radial-gradient(ellipse 60% 45% at 85% 6%, rgba(229, 211, 175, 0.7), transparent 70%),
+    radial-gradient(rgba(121, 13, 22, 0.13) 1px, transparent 1.35px);
+  background-size: auto, 22px 22px;
 }
 
-/* --- Matrix Canvas --- */
-.matrix-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.6;
-  pointer-events: none;
+.pl-stage { perspective: 1800px; }
+
+/* the book box = one page; the cover and leaves hinge on its left edge */
+.pl-book {
+  --w: min(250px, 42vw);
+  position: relative;
+  width: var(--w);
+  height: calc(var(--w) * 1.4);
+  transform-style: preserve-3d;
+}
+.pl-shadow {
+  position: absolute; left: -4%; right: -4%; bottom: -26px; height: 40px;
+  background: radial-gradient(ellipse at center, rgba(43, 26, 20, 0.35), transparent 70%);
+  filter: blur(4px);
+  transform: translateZ(-2px);
 }
 
-/* --- Scanlines Overlay --- */
-.scanlines {
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(0, 0, 0, 0.08) 2px,
-    rgba(0, 0, 0, 0.08) 4px
-  );
-  pointer-events: none;
-  z-index: 2;
+/* paper */
+.pl-page, .pl-face--front, .pl-face--back {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 17px, rgba(43, 26, 20, 0.05) 17px 18px),
+    #FBF6EA;
+}
+.pl-page {
+  position: absolute; inset: 0;
+  border-radius: 2px 6px 6px 2px;
+  box-shadow: inset 10px 0 18px -10px rgba(43, 26, 20, 0.35), 0 1px 0 #e8dbbd, 2px 2px 0 #efe5cf, 3px 3px 0 #e2d3b2;
+}
+.pl-page__inner {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  padding: 11% 11% 9% 13%;
+  color: #2B1A14;
+}
+.pl-page__head {
+  margin: 0 0 8%; padding-bottom: 6px;
+  border-bottom: 3px double rgba(43, 26, 20, 0.6);
+  font: 400 calc(var(--w) * 0.044)/1 'Bentham', Georgia, serif; letter-spacing: 0.24em; text-transform: uppercase; color: #790D16;
+}
+.pl-toc { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--w) * 0.03); }
+.pl-toc li {
+  display: flex; align-items: baseline; gap: 8px;
+  font: 500 calc(var(--w) * 0.05)/1.2 'Fraunces', Georgia, serif; color: #2B1A14;
+}
+.pl-toc span { font-style: italic; font-weight: 300; color: #790D16; min-width: 1.5em; }
+.pl-toc i { flex: 1; border-bottom: 1px dotted rgba(43, 26, 20, 0.4); transform: translateY(-3px); }
+.pl-page__count {
+  margin: auto 0 0; display: flex; align-items: baseline; gap: 6px;
+  font: 400 calc(var(--w) * 0.04)/1 'Bentham', Georgia, serif; letter-spacing: 0.18em; text-transform: uppercase; color: #8A7360;
+}
+.pl-page__count span { flex: 1; }
+.pl-page__count b { font: italic 300 calc(var(--w) * 0.12)/0.8 'Fraunces', Georgia, serif; letter-spacing: -0.02em; color: #790D16; font-variant-numeric: tabular-nums; }
+
+/* hinged sheets (cover + leaves) */
+.pl-flip {
+  position: absolute; inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+.pl-leaf { inset: 3px 3px 3px 0; }
+.pl-leaf:nth-of-type(2) { transform: translateZ(1px); }
+.pl-leaf:nth-of-type(3) { transform: translateZ(2px); }
+.pl-leaf:nth-of-type(4) { transform: translateZ(2.5px); }
+.pl-cover { transform: translateZ(3px); }
+.pl-face {
+  position: absolute; inset: 0;
+  border-radius: 2px 6px 6px 2px;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.pl-face--back { transform: rotateY(180deg); border-radius: 6px 2px 2px 6px; box-shadow: inset -10px 0 18px -10px rgba(43, 26, 20, 0.3); }
+.pl-leaf .pl-face--front { box-shadow: inset 10px 0 18px -10px rgba(43, 26, 20, 0.3); }
+/* faint printed text on the riffling pages */
+.pl-leaf .pl-face::before {
+  content: ""; position: absolute; inset: 13% 13% 20% 15%;
+  background: repeating-linear-gradient(180deg, rgba(43, 26, 20, 0.14) 0 3px, transparent 3px 11px);
+  -webkit-mask-image: linear-gradient(90deg, #000 62%, rgba(0, 0, 0, 0.4) 100%);
+  mask-image: linear-gradient(90deg, #000 62%, rgba(0, 0, 0, 0.4) 100%);
 }
 
-/* --- Floating Particles --- */
-.preloader-particles {
-  position: absolute;
-  inset: 0;
+/* cover */
+.pl-cover__front {
   overflow: hidden;
-  z-index: 1;
+  background: linear-gradient(160deg, #8a1520, #790D16 55%, #4A060C);
+  color: #F5EFE1;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1), 8px 14px 30px -10px rgba(43, 26, 20, 0.55);
+}
+.pl-cover__front::after { /* print grain */
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.5;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.12) 0.8px, transparent 1.1px);
+  background-size: 5px 5px;
+}
+.pl-cover__spine {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 7%;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.14) 45%, rgba(0, 0, 0, 0.12) 75%, rgba(0, 0, 0, 0.04));
+}
+.pl-cover__frame {
+  position: absolute; inset: 7% 7% 7% 13%;
+  display: flex; flex-direction: column;
+  padding: 10% 9%;
+  border: 1.5px solid rgba(229, 211, 175, 0.7);
+  box-shadow: inset 0 0 0 4px #790D16, inset 0 0 0 5px rgba(229, 211, 175, 0.45);
+}
+.pl-cover__vol {
+  margin: 0; display: flex; justify-content: space-between;
+  font: 400 calc(var(--w) * 0.04)/1 'Bentham', Georgia, serif; letter-spacing: 0.2em; text-transform: uppercase; color: #E5D3AF;
+}
+.pl-cover__title { margin: auto 0 6%; font: 500 calc(var(--w) * 0.15)/0.95 'Fraunces', Georgia, serif; letter-spacing: -0.03em; }
+.pl-cover__title em { font-style: italic; font-weight: 300; color: #E5D3AF; }
+.pl-cover__sub { margin: 0 0 auto; font: italic 400 calc(var(--w) * 0.05)/1.3 'Fraunces', Georgia, serif; color: rgba(245, 239, 225, 0.85); }
+.pl-cover__imprint {
+  margin: 0; padding-top: 8px; border-top: 1px solid rgba(229, 211, 175, 0.5);
+  font: 400 calc(var(--w) * 0.035)/1 'Bentham', Georgia, serif; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(229, 211, 175, 0.85);
+}
+/* inside of the cover: marbled-ish endpaper + ex libris plate */
+.pl-cover__inside {
+  display: grid; place-items: center;
+  background:
+    radial-gradient(rgba(121, 13, 22, 0.22) 1.2px, transparent 1.6px) 0 0 / 9px 9px,
+    linear-gradient(160deg, #eedfbf, #E5D3AF);
+}
+.pl-exlibris {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 14px 20px; background: #FBF6EA; border: 1.5px solid #790D16;
+  box-shadow: inset 0 0 0 3px #FBF6EA, inset 0 0 0 4px rgba(121, 13, 22, 0.5);
+  transform: rotate(-3deg);
+}
+.pl-exlibris span { font: 400 calc(var(--w) * 0.036)/1 'Bentham', Georgia, serif; letter-spacing: 0.24em; text-transform: uppercase; color: #8A7360; }
+.pl-exlibris b { font: italic 400 calc(var(--w) * 0.08)/1 'Fraunces', Georgia, serif; color: #790D16; }
+
+/* bookmark ribbon peeking out at the bottom */
+.pl-ribbon {
+  position: absolute; right: 22%; bottom: -18px; width: 12px; height: 34px;
+  background: linear-gradient(90deg, #5a0a11, #8a1520 50%, #5a0a11);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  transform: translateZ(-1px);
 }
 
-.p-dot {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  background: #ff6565;
-  border-radius: 50%;
-  opacity: 0;
-  animation: pFloat 6s infinite ease-in-out;
-  animation-delay: calc(var(--i) * -0.3s);
-  left: calc(var(--i) * 5%);
-  top: calc(50% + (var(--i) * 3% - 30%));
-  box-shadow: 0 0 6px rgba(255, 101, 101, 0.6);
-}
-
-@keyframes pFloat {
-  0%, 100% { opacity: 0; transform: translateY(0) scale(1); }
-  20% { opacity: 0.8; }
-  50% { opacity: 0.4; transform: translateY(-80px) scale(1.5); }
-  80% { opacity: 0.6; }
-}
-
-/* ===================================
-   CONTENT WRAPPER
-   =================================== */
-.preloader-content {
-  position: relative;
-  z-index: 10;
-  width: 100%;
-  max-width: 560px;
-  padding: 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  height: 100vh;
-  justify-content: space-between;
-}
-
-/* --- System Header --- */
-.sys-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 1rem;
-}
-
-.sys-header__left {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.sys-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ff6565;
-  box-shadow: 0 0 10px rgba(255, 101, 101, 0.8);
-  animation: dotPulse 1.5s infinite ease-in-out;
-}
-
-@keyframes dotPulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 10px rgba(255, 101, 101, 0.8); }
-  50% { opacity: 0.4; box-shadow: 0 0 4px rgba(255, 101, 101, 0.3); }
-}
-
-.sys-label {
-  font-size: 10px;
-  color: #ff6565;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  font-weight: 700;
-}
-
-.sys-label--dim {
-  color: #555;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ===================================
-   CENTER BLOCK
-   =================================== */
-.center-block {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2.5rem;
-}
-
-/* --- Glitch Logo --- */
-.logo-wrapper {
-  text-align: center;
-}
-
-.glitch-logo {
-  font-family: 'Georgia', serif;
-  font-size: clamp(2.5rem, 8vw, 4rem);
-  font-weight: 900;
-  letter-spacing: 0.2em;
-  color: #fff;
-  position: relative;
-  animation: glitchText 3s infinite linear alternate;
-}
-
-.glitch-logo::before,
-.glitch-logo::after {
-  content: attr(data-text);
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.glitch-logo::before {
-  color: #ff6565;
-  animation: glitchBefore 2s infinite linear alternate-reverse;
-  clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
-}
-
-.glitch-logo::after {
-  color: #65c8ff;
-  animation: glitchAfter 2.5s infinite linear alternate;
-  clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
-}
-
-@keyframes glitchText {
-  0%, 93%, 100% { transform: translateX(0); }
-  94% { transform: translateX(-3px); }
-  95% { transform: translateX(2px); }
-  96% { transform: translateX(-1px); }
-}
-
-@keyframes glitchBefore {
-  0%, 90%, 100% { transform: translateX(0); }
-  91% { transform: translateX(4px); }
-  93% { transform: translateX(-2px); }
-  95% { transform: translateX(1px); }
-}
-
-@keyframes glitchAfter {
-  0%, 88%, 100% { transform: translateX(0); }
-  89% { transform: translateX(-3px); }
-  92% { transform: translateX(3px); }
-  94% { transform: translateX(-1px); }
-}
-
-.logo-subtitle {
-  font-size: 11px;
-  color: #666;
-  letter-spacing: 0.4em;
-  text-transform: uppercase;
-  margin-top: 0.75rem;
-  animation: fadeInUp 0.8s 0.3s both ease-out;
-}
-
-.bracket {
-  color: #ff6565;
-  font-weight: 700;
-}
-
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* --- Hex Ring Spinner --- */
-.hex-spinner {
-  position: relative;
-  width: 80px;
-  height: 80px;
-}
-
-.hex-ring {
-  position: absolute;
-  inset: 0;
-  border: 2px solid transparent;
-  border-radius: 50%;
-}
-
-.hex-ring--1 {
-  border-top-color: #ff6565;
-  border-bottom-color: #ff6565;
-  animation: spinRing 1.8s linear infinite;
-}
-
-.hex-ring--2 {
-  inset: 8px;
-  border-left-color: rgba(255, 101, 101, 0.4);
-  border-right-color: rgba(255, 101, 101, 0.4);
-  animation: spinRing 2.5s linear infinite reverse;
-}
-
-.hex-ring--3 {
-  inset: 16px;
-  border-top-color: rgba(255, 101, 101, 0.2);
-  animation: spinRing 3s linear infinite;
-}
-
-.hex-core {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 8px;
-  height: 8px;
-  transform: translate(-50%, -50%);
-  background: #ff6565;
-  border-radius: 50%;
-  box-shadow: 0 0 20px rgba(255, 101, 101, 0.8), 0 0 40px rgba(255, 101, 101, 0.4);
-  animation: corePulse 1.2s infinite ease-in-out;
-}
-
-@keyframes spinRing {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes corePulse {
-  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-  50% { transform: translate(-50%, -50%) scale(1.4); opacity: 0.6; }
-}
-
-/* --- Progress Bar --- */
-.progress-wrapper {
-  width: 100%;
-}
-
-.progress-track {
-  width: 100%;
-  height: 3px;
-  background: #1a1a1a;
-  border-radius: 4px;
-  position: relative;
-  overflow: hidden;
-  border: 1px solid #222;
-}
-
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #ff6565, #ff8585);
-  border-radius: 4px;
-  transition: width 0.1s linear;
-  position: relative;
-}
-
-.progress-glow {
-  position: absolute;
-  top: -4px;
-  left: 0%;
-  width: 20px;
-  height: 11px;
-  background: radial-gradient(circle, rgba(255, 101, 101, 0.8) 0%, transparent 70%);
-  transform: translateX(-50%);
-  pointer-events: none;
-  transition: left 0.1s linear;
-}
-
-.progress-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 0.75rem;
-}
-
-.progress-label {
-  font-size: 9px;
-  color: #666;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.progress-pct {
-  font-size: 11px;
-  color: #ff6565;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  font-variant-numeric: tabular-nums;
-}
-
-/* --- Boot Log --- */
-.boot-log {
-  width: 100%;
-  max-height: 160px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  padding: 1rem;
-  background: rgba(15, 15, 15, 0.7);
-  border: 1px solid #1a1a1a;
-  border-radius: 12px;
-  backdrop-filter: blur(8px);
-
-  /* Custom scrollbar */
-  scrollbar-width: thin;
-  scrollbar-color: #333 transparent;
-}
-
-.boot-log::-webkit-scrollbar {
-  width: 4px;
-}
-
-.boot-log::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.boot-log::-webkit-scrollbar-thumb {
-  background: #333;
-  border-radius: 4px;
-}
-
-.boot-line {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 10px;
-  color: #555;
-  animation: lineAppear 0.3s ease-out both;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.boot-line--latest {
-  color: #999;
-}
-
-@keyframes lineAppear {
-  from { opacity: 0; transform: translateX(-8px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-.ok-tag {
-  flex-shrink: 0;
-}
-
-.ok-bracket {
-  color: #333;
-}
-
-.ok-text {
-  color: #ff6565;
-  font-weight: 700;
-}
-
-.boot-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* ===================================
-   BOTTOM BAR
-   =================================== */
-.bottom-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 1rem;
-}
-
-.bottom-bar__left {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.indicator-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
-  animation: dotPulse 2s infinite ease-in-out;
-}
-
-.bottom-label {
-  font-size: 9px;
-  color: #444;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.bottom-label--accent {
-  color: #ff6565;
-  font-weight: 700;
-}
-
-/* ===================================
-   EXIT TRANSITION
-   =================================== */
-.preloader-exit-leave-active {
-  transition: all 0.8s cubic-bezier(0.76, 0, 0.24, 1);
-}
-
-.preloader-exit-leave-to {
-  opacity: 0;
-  transform: scale(1.05);
-  filter: blur(10px);
-}
-
-/* ===================================
-   RESPONSIVE
-   =================================== */
-@media (max-width: 640px) {
-  .preloader-content {
-    padding: 1.5rem;
-    max-width: 100%;
-  }
-
-  .glitch-logo {
-    font-size: clamp(2rem, 10vw, 3rem);
-    letter-spacing: 0.12em;
-  }
-
-  .logo-subtitle {
-    font-size: 9px;
-    letter-spacing: 0.2em;
-  }
-
-  .boot-log {
-    max-height: 120px;
-    padding: 0.75rem;
-  }
-
-  .hex-spinner {
-    width: 60px;
-    height: 60px;
-  }
-}
+/* fade into the site */
+.pl-exit-leave-active { transition: opacity 0.5s ease; }
+.pl-exit-leave-to { opacity: 0; }
 </style>

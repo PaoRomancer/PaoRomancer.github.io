@@ -7,6 +7,14 @@ export default defineNuxtConfig({
   app: {
     baseURL: '/', // ใช้แค่ '/' สำหรับ Repository ชื่อ username.github.io
     buildAssetsDir: 'assets',
+    head: {
+      // Fonts load from <head> (with preconnect) instead of a CSS @import, so text renders sooner
+      link: [
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Bentham&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap' },
+      ],
+    },
   },
 
   modules: [
